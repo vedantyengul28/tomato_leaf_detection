@@ -1,0 +1,12 @@
+tensorflow>=2.10.0
+keras>=2.10.0
+numpy>=1.21.0
+opencv-python>=4.5.0
+pillow>=9.0.0
+flask>=2.2.0
+flask-login>=0.6.2
+flask-sqlalchemy>=3.0.0
+matplotlib>=3.5.0
+werkzeug>=2.2.0
+
+

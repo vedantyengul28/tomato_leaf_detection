@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prediction History - Tomato Disease Detection</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f5f5;
+        }
+        
+        .navbar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .navbar h1 {
+            font-size: 24px;
+        }
+        
+        .navbar a {
+            color: white;
+            text-decoration: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            transition: background-color 0.3s;
+        }
+        
+        .navbar a:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+        
+        .section {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 22px;
+        }
+        
+        .predictions-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .predictions-table th,
+        .predictions-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .predictions-table th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .predictions-table tr:hover {
+            background-color: #f8f9fa;
+        }
+        
+        .predictions-table img {
+            width: 80px;
+            height: 80px;
+            object-fit: cover;
+            border-radius: 5px;
+        }
+        
+        .badge {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .badge-success {
+            background-color: #4caf50;
+            color: white;
+        }
+        
+        .badge-danger {
+            background-color: #f44336;
+            color: white;
+        }
+        
+        .pagination {
+            margin-top: 20px;
+            text-align: center;
+        }
+        
+        .pagination a {
+            display: inline-block;
+            padding: 8px 16px;
+            margin: 0 4px;
+            background-color: #667eea;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            transition: background-color 0.3s;
+        }
+        
+        .pagination a:hover {
+            background-color: #764ba2;
+        }
+        
+        .pagination .current {
+            background-color: #764ba2;
+            font-weight: 600;
+        }
+        
+        .pagination .disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+        }
+        
+        .btn {
+            display: inline-block;
+            padding: 12px 24px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            font-weight: 600;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-bottom: 20px;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <h1>🍅 Tomato Disease Detection System</h1>
+        <div>
+            <a href="{{ url_for('dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('upload') }}">Upload</a>
+            <a href="{{ url_for('history') }}">History</a>
+            <a href="{{ url_for('logout') }}">Logout</a>
+        </div>
+    </div>
+    
+    <div class="container">
+        <div class="section">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h2>Prediction History</h2>
+                <a href="{{ url_for('upload') }}" class="btn">Upload New Image</a>
+            </div>
+            
+            {% if predictions.items %}
+            <table class="predictions-table">
+                <thead>
+                    <tr>
+                        <th>Image</th>
+                        <th>Predicted Class</th>
+                        <th>Confidence</th>
+                        <th>Result</th>
+                        <th>Timestamp</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for pred in predictions.items %}
+                    <tr>
+                        <td>
+                            <img src="{{ url_for('static', filename='uploads/' + pred.image_path) }}" 
+                                 alt="Prediction">
+                        </td>
+                        <td>{{ pred.predicted_class }}</td>
+                        <td>{{ "%.2f"|format(pred.confidence * 100) }}%</td>
+                        <td>
+                            <span class="badge {{ 'badge-success' if pred.is_tomato else 'badge-danger' }}">
+                                {{ 'Tomato' if pred.is_tomato else 'Not Tomato' }}
+                            </span>
+                        </td>
+                        <td>{{ pred.timestamp.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            
+            <div class="pagination">
+                {% if predictions.has_prev %}
+                    <a href="{{ url_for('history', page=predictions.prev_num) }}">Previous</a>
+                {% else %}
+                    <a class="disabled">Previous</a>
+                {% endif %}
+                
+                {% for page_num in predictions.iter_pages(left_edge=1, right_edge=1, left_current=1, right_current=2) %}
+                    {% if page_num %}
+                        {% if page_num == predictions.page %}
+                            <a class="current">{{ page_num }}</a>
+                        {% else %}
+                            <a href="{{ url_for('history', page=page_num) }}">{{ page_num }}</a>
+                        {% endif %}
+                    {% else %}
+                        <span>...</span>
+                    {% endif %}
+                {% endfor %}
+                
+                {% if predictions.has_next %}
+                    <a href="{{ url_for('history', page=predictions.next_num) }}">Next</a>
+                {% else %}
+                    <a class="disabled">Next</a>
+                {% endif %}
+            </div>
+            {% else %}
+            <p style="color: #666; text-align: center; padding: 20px;">No predictions found.</p>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>
+
+

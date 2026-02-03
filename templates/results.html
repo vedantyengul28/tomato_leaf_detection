@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prediction Results - Tomato Disease Detection</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f5f5;
+        }
+        
+        .navbar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .navbar h1 {
+            font-size: 24px;
+        }
+        
+        .navbar a {
+            color: white;
+            text-decoration: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            transition: background-color 0.3s;
+        }
+        
+        .navbar a:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+        
+        .results-section {
+            background: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .results-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .results-header h2 {
+            color: #333;
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+        
+        .image-preview {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .image-preview img {
+            max-width: 100%;
+            max-height: 400px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .result-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 10px;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .result-card.not-tomato {
+            background: linear-gradient(135deg, #f44336 0%, #d32f2f 100%);
+        }
+        
+        .result-card h3 {
+            font-size: 24px;
+            margin-bottom: 15px;
+        }
+        
+        .result-text {
+            font-size: 20px;
+            margin-bottom: 15px;
+        }
+        
+        .confidence {
+            font-size: 18px;
+            opacity: 0.9;
+        }
+        
+        .details-section {
+            margin-top: 30px;
+        }
+        
+        .details-section h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 20px;
+        }
+        
+        .predictions-list {
+            list-style: none;
+        }
+        
+        .predictions-list li {
+            padding: 12px;
+            margin-bottom: 8px;
+            background-color: #f8f9fa;
+            border-radius: 5px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .predictions-list li:first-child {
+            background-color: #e8f5e9;
+            font-weight: 600;
+        }
+        
+        .btn {
+            display: inline-block;
+            padding: 12px 24px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            font-weight: 600;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 20px;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+            margin-left: 10px;
+        }
+        
+        .actions {
+            text-align: center;
+            margin-top: 30px;
+        }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <h1>🍅 Tomato Disease Detection System</h1>
+        <div>
+            <a href="{{ url_for('dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('upload') }}">Upload</a>
+            <a href="{{ url_for('history') }}">History</a>
+            <a href="{{ url_for('logout') }}">Logout</a>
+        </div>
+    </div>
+    
+    <div class="container">
+        <div class="results-section">
+            <div class="results-header">
+                <h2>Prediction Results</h2>
+            </div>
+            
+            <div class="image-preview">
+                <img src="{{ url_for('static', filename='uploads/' + image_path) }}" alt="Uploaded Image">
+            </div>
+            
+            <div class="result-card {{ 'not-tomato' if not result.is_tomato else '' }}">
+                <h3>Detection Result</h3>
+                <div class="result-text">{{ result.result }}</div>
+                <div class="confidence">Confidence: {{ "%.2f"|format(result.confidence * 100) }}%</div>
+            </div>
+            
+            <div class="details-section">
+                <h3>Detailed Predictions</h3>
+                <ul class="predictions-list">
+                    {% for class_name, confidence in result.all_predictions.items()|sort(attribute='1', reverse=True) %}
+                    <li>
+                        <span>{{ class_name }}</span>
+                        <span>{{ "%.2f"|format(confidence * 100) }}%</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+            
+            <div class="actions">
+                <a href="{{ url_for('upload') }}" class="btn">Upload Another Image</a>
+                <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">Back to Dashboard</a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
+
+
